@@ -80,7 +80,7 @@ services:
       - my-network
 
   grafana-lgtm:
-    image: 'grafana/otel-lgtm:0.41.2'
+    image: 'grafana/otel-lgtm:0.42.0'
     ports:
       - "3001:3000"   # Grafana UI
       - "4318:4318"   # OTLP HTTP receiver
@@ -137,7 +137,7 @@ services:
       - my-network
 
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.34.1
     container_name: mailpit
     restart: always
     ports:
@@ -154,7 +154,7 @@ services:
       - my-network
 
   redis:
-    image: redis:8.12.0
+    image: redis:8.12.1
     container_name: redis
     restart: always
     ports:
