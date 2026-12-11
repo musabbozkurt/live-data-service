@@ -6,6 +6,7 @@
     <li><a href="#Prerequisites">Prerequisites and Installation</a></li>
     <li><a href="#How_To_Run_And_Test_Application">How To Run And Test Application</a></li>
     <li><a href="#Tech_Stack">Tech Stack</a></li>
+    <li><a href="#Wikipedia_Live_Edits">Wikipedia Live Edits</a></li>
     <li><a href="#Redis">Redis Commands</a></li>
     <li><a href="#Google_Play_Integrity_API">Google Play Integrity API</a></li>
     <li><a href="#References">References</a></li>
@@ -17,6 +18,8 @@
 ### Summary
 
 #### live-data-service is providing CRUD operations to process live events
+
+- See [Project Structure & Architecture](docs/PROJECT_STRUCTURE.md) for the package layout and how the pieces fit.
 
 -------
 
@@ -141,6 +144,17 @@ docker compose up -d
     2. Right-click the imported Postman Collection and click _**Run Collection**_ section.
     3. On the right panel choose _**Functional**_ or _**Performance**_ section, edit _**Run configuration**_ and click _
        **run**_ to test the application.
+
+-------
+
+### Wikipedia_Live_Edits
+
+- Live page: http://localhost:8080/index.html (shows the real Wikimedia `recentchange` stream)
+- SSE endpoint: `GET /edits?wiki=enwiki` (`WikipediaController` -> `WikipediaService` -> `WikipediaClientService` ->
+  declarative `WikipediaClient`)
+- Base URL and headers of the client are configured in `SpringBoot4RestClientConfig`
+- Tests call the **real** stream and **Playwright** (Chromium) drives the page; they are skipped when offline:
+  `./mvnw test -Dtest='Wikipedia*IntegrationTest,LiveEditsPageUITest'`
 
 -------
 
