@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Live Edits</title>
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+<main>
+    <h1>Live Edits</h1>
+    <p class="lead">Every edit on a Wikipedia, as it happens. Streamed with stream-source on virtual threads.</p>
+
+    <div class="controls">
+        <select aria-label="Wiki" id="wiki">
+            <option value="enwiki">English Wikipedia</option>
+            <option value="dewiki">German Wikipedia</option>
+            <option value="frwiki">French Wikipedia</option>
+            <option value="eswiki">Spanish Wikipedia</option>
+            <option value="jawiki">Japanese Wikipedia</option>
+            <option value="wikidatawiki">Wikidata</option>
+            <option value="commonswiki">Wikimedia Commons</option>
+        </select>
+        <button class="primary" id="start">Start</button>
+        <button disabled id="stop">Stop</button>
+        <span class="status" id="status"><span class="dot"></span><span id="state">Ready</span> · <span
+                id="count">0</span> edits</span>
+    </div>
+
+    <ol class="edits" id="edits">
+        <li class="empty">Pick a wiki and press Start.</li>
+    </ol>
+</main>
+
+<script>
+    const list = document.getElementById('edits');
+    const count = document.getElementById('count');
+    const status = document.getElementById('status');
+    const state = document.getElementById('state');
+    const startButton = document.getElementById('start');
+    const stopButton = document.getElementById('stop');
+    let source = null;
+    let total = 0;
+
+    function setState(name, text) {
+        status.className = 'status ' + name;
+        state.textContent = text;
+    }
+
+    function message(text) {
+        if (total === 0) list.innerHTML = '<li class="empty">' + text + '</li>';
+    }
+
+    function start() {
+        stop();
+        total = 0;
+        count.textContent = '0';
+        setState('connecting', 'Connecting…');
+        message('Connecting to Wikipedia…');
+        source = new EventSource('/edits?wiki=' + encodeURIComponent(document.getElementById('wiki').value));
+        source.onopen = () => setState('live', 'Live');   // the server sends nothing until the first edit
+        source.onmessage = (event) => show(JSON.parse(event.data));
+        source.onerror = () => {
+            if (source.readyState === EventSource.CLOSED) {   // the server answered with an error, so the browser gave up
+                stop();
+                setState('error', 'Couldn’t connect');
+                message('Couldn’t connect to Wikipedia. Check the server log.');
+            } else {                                            // the stream dropped, and the browser retries on its own
+                setState('connecting', 'Reconnecting…');
+            }
+        };
+        startButton.disabled = true;
+        stopButton.disabled = false;
+    }
+
+    function stop() {
+        if (source) source.close();   // the server sees the next write fail and closes its Wikipedia connection
+        source = null;
+        setState('', total > 0 ? 'Stopped' : 'Ready');
+        startButton.disabled = false;
+        stopButton.disabled = true;
+    }
+
+    function show(edit) {
+        list.querySelector('.empty')?.remove();
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = edit.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = edit.title;
+        const size = document.createElement('span');
+        size.className = 'size ' + (edit.sizeChange >= 0 ? 'add' : 'remove');
+        size.textContent = (edit.sizeChange > 0 ? '+' : '') + edit.sizeChange;
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = edit.user + ' · ' + edit.type;
+        if (edit.bot) {
+            const badge = document.createElement('span');
+            badge.className = 'badge';
+            badge.textContent = 'bot';
+            meta.append(badge);
+        }
+        item.append(link, size, meta);
+        list.prepend(item);
+        while (list.children.length > 50) list.lastElementChild.remove();
+        count.textContent = ++total;
+    }
+
+    startButton.addEventListener('click', start);
+    stopButton.addEventListener('click', stop);
+</script>
+</body>
+</html>
