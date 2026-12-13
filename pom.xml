@@ -18,12 +18,12 @@
         <java.version>26</java.version>
         <redisson.version>4.9.0</redisson.version>
         <querydsl-apt.version>5.1.0</querydsl-apt.version>
-        <springdoc-openapi-starter-webmvc-ui.version>3.2.1</springdoc-openapi-starter-webmvc-ui.version>
+        <springdoc-openapi-starter-webmvc-ui.version>3.3.0</springdoc-openapi-starter-webmvc-ui.version>
         <commons-validator.version>1.11.0</commons-validator.version>
         <org.mapstruct.version>1.6.3</org.mapstruct.version>
         <playwright.version>1.65.2</playwright.version>
         <instancio-junit.version>6.2.2</instancio-junit.version>
-        <google-api-services-playintegrity.version>v1-rev20260910-2.9.3</google-api-services-playintegrity.version>
+        <google-api-services-playintegrity.version>v1-rev20260910-2.9.4</google-api-services-playintegrity.version>
         <google-api-client.version>2.9.4</google-api-client.version>
         <bootui-spring-boot-starter.version>2.7.0</bootui-spring-boot-starter.version>
         <stream-source.version>0.8.0</stream-source.version>
