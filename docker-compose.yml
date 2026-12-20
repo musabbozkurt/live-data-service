@@ -80,7 +80,7 @@ services:
       - my-network
 
   grafana-lgtm:
-    image: 'grafana/otel-lgtm:0.43.0'
+    image: 'grafana/otel-lgtm:0.44.0'
     ports:
       - "3001:3000"   # Grafana UI
       - "4318:4318"   # OTLP HTTP receiver
@@ -168,7 +168,7 @@ services:
       - my-network
 
   redis-insight:
-    image: redis/redisinsight:3.10.2
+    image: redis/redisinsight:3.12
     restart: always
     container_name: redis-insight-service
     ports:
